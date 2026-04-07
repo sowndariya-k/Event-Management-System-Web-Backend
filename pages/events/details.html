@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Event Details – SyncEvent</title>
+<link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+<div id="app-navbar"></div>
+
+<!-- HERO (filled by JS) -->
+<div id="detail-hero" class="detail-hero">
+  <div class="container detail-hero-inner" id="hero-inner">
+    <div style="color:rgba(255,255,255,.4);font-size:.875rem">Loading event…</div>
+  </div>
+</div>
+<div class="container" style="padding-top:16px">
+  <div data-breadcrumb-slot></div>
+</div>
+
+<div class="container">
+  <div class="detail-body">
+
+    <!-- Left: info -->
+    <div id="detail-left">
+      <div style="height:60px"></div><!-- placeholder while loading -->
+    </div>
+
+    <!-- Right: booking widget -->
+    <div class="detail-sticky">
+      <div class="card" id="book-widget" style="overflow:hidden">
+        <div style="padding:24px">
+          <div id="book-price" style="font-family:var(--font-display);font-size:2rem;font-weight:800;color:var(--text);margin-bottom:4px"></div>
+          <div style="font-size:.8rem;color:var(--text-muted);margin-bottom:18px">per ticket</div>
+
+          <div id="sold-bar-wrap" style="margin-bottom:18px">
+            <div class="prog-track"><div class="prog-fill" id="sold-bar" style="width:0%"></div></div>
+            <div id="sold-label" style="font-size:.75rem;color:var(--text-muted);margin-top:5px"></div>
+          </div>
+
+          <a id="book-btn" href="#" class="btn btn-primary btn-lg" style="width:100%;justify-content:center;margin-bottom:16px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5v2M15 11v2M15 17v2M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2z"/></svg>
+            Book Now
+          </a>
+
+          <div id="ev-quickinfo" style="font-size:.8rem;color:var(--text-sec);display:flex;flex-direction:column;gap:9px"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="app-footer"></div>
+<script src="../../data/db.js"></script>
+<script src="../../js/components.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  try {
+    const id = Number(new URLSearchParams(location.search).get('id'));
+    if (!id) throw new Error('Invalid event id');
+
+    const ev = DB.getEvent(id);
+    if (!ev) throw new Error('Event not found');
+
+    document.title = ev.title + ' – SyncEvent';
+    const sold = ev.capacity - ev.tickets_available;
+    const pct  = Math.round((sold / ev.capacity) * 100);
+    const assetRoot = '../../';
+    const resolvedImg = String(ev.image || '').startsWith('assets/') ? `${assetRoot}${ev.image}` : ev.image;
+
+    console.log('Event details - Image:', ev.image);
+    console.log('Resolved image URL:', resolvedImg);
+    console.log('Is custom image:', !resolvedImg.startsWith(assetRoot));
+
+  // Hero
+  document.getElementById('detail-hero').style.backgroundImage =
+    `linear-gradient(to bottom, rgba(10,10,15,.7) 0%, rgba(10,10,15,.9) 100%), url('${resolvedImg}')`;
+  document.getElementById('detail-hero').style.backgroundSize = 'cover';
+  document.getElementById('detail-hero').style.backgroundPosition = 'center';
+
+  document.getElementById('hero-inner').innerHTML = `
+    <span class="badge badge-indigo" style="margin-bottom:14px">${ev.category ? ev.category.name : 'Event'}</span>
+    <h1 style="color:#fff;max-width:640px">${ev.title}</h1>
+    <div class="detail-meta-row">
+      <span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        ${fmt_date(ev.start_datetime)}
+      </span>
+      <span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        ${ev.venue ? ev.venue.name + ', ' + ev.venue.city : 'TBA'}
+      </span>
+      <span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5v2M15 11v2M15 17v2M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2z"/></svg>
+        ${ev.tickets_available.toLocaleString()} tickets remaining
+      </span>
+      <span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        Capacity: ${ev.capacity.toLocaleString()}
+      </span>
+    </div>`;
+
+  // Left panel
+  document.getElementById('detail-left').innerHTML = `
+    <div style="margin-bottom:36px">
+      <h3 style="margin-bottom:14px">About This Event</h3>
+      <p style="line-height:1.85;color:var(--text-sec)">${ev.description}</p>
+    </div>
+
+    <div style="margin-bottom:36px">
+      <h3 style="margin-bottom:14px">Venue</h3>
+      <div class="card" style="padding:20px">
+        <h4 style="margin-bottom:6px">${ev.venue ? ev.venue.name : 'TBA'}</h4>
+        ${ev.venue ? `<p style="font-size:.875rem;color:var(--text-sec)">${ev.venue.street}, ${ev.venue.city}, ${ev.venue.state} – ${ev.venue.pincode}</p>
+        <p style="font-size:.875rem;margin-top:8px;color:var(--text-muted)">Max capacity: ${String(ev.venue.capacity || 'N/A')}</p>` : ''}
+      </div>
+    </div>
+
+    <div style="margin-bottom:36px">
+      <h3 style="margin-bottom:14px">Available Ticket Types</h3>
+      ${ev.tickets.length ? ev.tickets.map(t => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:16px;border:1px solid var(--border);border-radius:var(--r-md);margin-bottom:10px;background:#fff">
+          <div>
+            <div style="font-weight:600;margin-bottom:3px">${t.ticket_type}</div>
+            <div style="font-size:.78rem;color:var(--text-muted)">${t.available_quantity} / ${t.total_quantity} available</div>
+          </div>
+          <div style="font-family:var(--font-display);font-size:1.1rem;font-weight:800;color:var(--indigo)">${fmt_currency(t.price)}</div>
+        </div>`).join('') : `<p style="color:var(--text-muted)">Ticket details available at the venue.</p>`}
+    </div>
+
+    <div>
+      <h3 style="margin-bottom:14px">Reviews</h3>
+      ${(() => {
+        const fbs = DB.get('feedback').filter(f => f.event_id == id);
+        if (!fbs.length) return `<div style="padding:32px;text-align:center;border:1px solid var(--border);border-radius:var(--r-lg);color:var(--text-muted)">No reviews yet. Be the first after attending!</div>`;
+        return fbs.map(f => {
+          const u = DB.findById('users', f.user_id);
+          const stars = Array(5).fill(0).map((_, i) =>
+            `<svg width="14" height="14" viewBox="0 0 24 24" fill="${i < f.rating ? '#f59e0b' : 'none'}" stroke="#f59e0b" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`).join('');
+          return `<div style="padding:18px;border:1px solid var(--border);border-radius:var(--r-lg);margin-bottom:10px;background:#fff">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+              <strong style="font-size:.9rem">${u ? u.full_name : 'Anonymous'}</strong>
+              <div style="display:flex;gap:1px">${stars}</div>
+            </div>
+            <p style="font-size:.875rem;color:var(--text-sec)">${f.comments}</p>
+          </div>`;
+        }).join('');
+      })()}
+    </div>`;
+
+  // Booking widget
+  document.getElementById('book-price').textContent  = fmt_currency(ev.price);
+  document.getElementById('sold-bar').style.width    = pct + '%';
+  document.getElementById('sold-label').textContent  = `${sold} of ${ev.capacity} sold (${pct}%)`;
+  const bookingUrl = `booking.html?id=${ev.id}`;
+  const bookBtn = document.getElementById('book-btn');
+  if (bookBtn) {
+    bookBtn.href = bookingUrl;
+  }
+  document.getElementById('ev-quickinfo').innerHTML  = `
+    <div style="display:flex;align-items:center;gap:6px">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      ${fmt_date(ev.start_datetime)}
+    </div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      ${ev.venue ? ev.venue.city : 'TBA'}
+    </div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Organised by ${ev.organizer ? ev.organizer.full_name : 'N/A'}
+    </div>`;
+  } catch (error) {
+    console.error('Event details error:', error);
+    const heroInner = document.getElementById('hero-inner');
+    if (heroInner) {
+      heroInner.innerHTML = `<h2 style="color:#fff">Event not found</h2><p style="color:rgba(255,255,255,.5)"><a href="index.html" style="color:#a5b4fc">← Back to events</a></p>`;
+    }
+  }
+});
+</script>
+</body>
+</html>

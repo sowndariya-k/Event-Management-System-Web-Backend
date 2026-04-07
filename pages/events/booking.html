@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book Ticket – SyncEvent</title>
+<link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+<div id="app-navbar"></div>
+
+<div style="background:#fff;border-bottom:1px solid var(--border);padding:20px 0">
+  <div class="container">
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:6px;font-size:.875rem;font-weight:600;color:var(--indigo)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      Back to Events
+    </a>
+  </div>
+</div>
+
+<div class="container" style="max-width:760px;padding-top:36px;padding-bottom:72px">
+
+  <!-- Booking content fills in here -->
+  <div id="booking-content"></div>
+
+  <!-- Success card (shows after payment) -->
+  <div id="success-card" class="card hidden" style="text-align:center;padding:64px 40px;margin-top:24px">
+    <div style="width:64px;height:64px;border-radius:50%;background:var(--green-tint);display:flex;align-items:center;justify-content:center;margin:0 auto 24px">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h2 style="margin-bottom:10px">Booking Confirmed!</h2>
+    <p id="success-msg" style="color:var(--text-sec);margin-bottom:28px;max-width:420px;margin-left:auto;margin-right:auto"></p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <a href="../attendee/my-bookings.html" class="btn btn-primary">View My Bookings</a>
+      <a href="index.html" class="btn btn-outline">Browse More Events</a>
+    </div>
+  </div>
+
+</div>
+
+<div id="app-footer"></div>
+<script src="../../data/db.js"></script>
+<script src="../../js/components.js"></script>
+<script>
+// Wait for DOMContentLoaded so components.js has registered IC
+document.addEventListener('DOMContentLoaded', () => {
+  const eventId = Number(new URLSearchParams(location.search).get('id'));
+  const user = DB.currentUser();
+  const ev   = DB.getEvent(eventId);
+  const el   = document.getElementById('booking-content');
+  const assetRoot = window.location.pathname.includes('/pages/') ? '../../' : '';
+  const evImage = ev ? (String(ev.image || '').startsWith('assets/') ? `${assetRoot}${ev.image}` : ev.image) : '';
+
+  // — Event not found —
+  if (!ev) {
+    el.innerHTML = `<div class="empty" style="text-align:center;padding:72px 0">
+      <h3 style="margin-bottom:8px">Event not found</h3>
+      <p><a href="index.html" style="color:var(--indigo)">Go back to events →</a></p>
+    </div>`;
+    return;
+  }
+
+  // — Not logged in —
+  if (!user) {
+    el.innerHTML = `
+      <div class="card" style="padding:48px 40px;text-align:center;max-width:480px;margin:0 auto">
+        <div style="width:56px;height:56px;border-radius:50%;background:var(--indigo-tint);display:flex;align-items:center;justify-content:center;margin:0 auto 20px">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--indigo)" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <h3 style="margin-bottom:8px">Sign in to book tickets</h3>
+        <p style="color:var(--text-sec);margin-bottom:24px;font-size:.9rem">You need to be signed in to continue your booking.</p>
+        <a href="../auth/login.html" class="btn btn-primary btn-lg">Sign In</a>
+        <p style="margin-top:16px;font-size:.825rem;color:var(--text-muted)">No account? <a href="../auth/register.html" style="color:var(--indigo);font-weight:600">Create one free</a></p>
+      </div>`;
+    return;
+  }
+
+  // — Booking form —
+  const tickets = ev.tickets;
+
+  // Event info bar
+  el.innerHTML = `
+    <!-- Event summary -->
+    <div style="display:flex;gap:20px;align-items:flex-start;padding:20px;background:#fff;border:1px solid var(--border);border-radius:var(--r-xl);margin-bottom:24px;box-shadow:var(--shadow-xs)">
+      <img src="${evImage}" alt="${ev.title}"
+           style="width:100px;height:80px;object-fit:cover;border-radius:var(--r-md);flex-shrink:0"
+           onerror="this.src='https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=400&auto=format&fit=crop'">
+      <div style="flex:1;min-width:0">
+        <h2 style="font-size:1.25rem;margin-bottom:8px">${ev.title}</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:.82rem;color:var(--text-sec)">
+          <span style="display:flex;align-items:center;gap:5px">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            ${fmt_date(ev.start_datetime)}
+          </span>
+          <span style="display:flex;align-items:center;gap:5px">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            ${ev.venue ? ev.venue.name + ', ' + ev.venue.city : 'TBA'}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Booking form card -->
+    <div class="card" style="padding:32px">
+      <h3 style="margin-bottom:24px">Select Your Tickets</h3>
+      <form id="bookingForm">
+
+        ${tickets.length ? `
+        <div class="form-group">
+          <label class="form-label">Ticket Type</label>
+          <select id="ticket-select" class="form-control" onchange="updateTotal()">
+            ${tickets.map(t => `<option value="${t.id}" data-price="${t.price}" data-avail="${t.available_quantity}">
+              ${t.ticket_type} — ${fmt_currency(t.price)} &nbsp;(${t.available_quantity} available)
+            </option>`).join('')}
+          </select>
+        </div>` : `
+        <div class="form-group">
+          <label class="form-label">Ticket Type</label>
+          <select id="ticket-select" class="form-control" onchange="updateTotal()">
+            <option value="gen" data-price="${ev.price}" data-avail="${ev.tickets_available}">
+              General Admission — ${fmt_currency(ev.price)} &nbsp;(${ev.tickets_available} available)
+            </option>
+          </select>
+        </div>`}
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Quantity</label>
+            <input type="number" id="qty" class="form-control" value="1" min="1" max="10" oninput="updateTotal()">
+            <div class="form-error" id="qty-error">Exceeds available tickets</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Payment Method</label>
+            <select id="payment-method" class="form-control">
+              <option value="CARD">Credit / Debit Card</option>
+              <option value="UPI">UPI / Net Banking</option>
+              <option value="WALLET">Digital Wallet</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Offer Code <span style="font-weight:400;color:var(--text-muted)">(optional)</span></label>
+          <div style="display:flex;gap:10px">
+            <input type="text" id="offer-code" class="form-control" placeholder="e.g. AISUMMIT20" style="text-transform:uppercase">
+            <button type="button" class="btn btn-outline btn-sm" onclick="applyOffer()" style="white-space:nowrap">Apply</button>
+          </div>
+          <div id="offer-msg" style="font-size:.78rem;margin-top:5px;display:none"></div>
+        </div>
+
+        <!-- Order summary -->
+        <div style="background:var(--gray-50);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;margin-bottom:24px">
+          <div style="font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:14px">Order Summary</div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:.9rem">
+            <span style="color:var(--text-sec)">Subtotal</span>
+            <span id="subtotal" style="font-weight:500"></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:.9rem" id="discount-row" style="display:none">
+            <span style="color:var(--green)">Discount</span>
+            <span id="discount-display" style="color:var(--green);font-weight:500"></span>
+          </div>
+          <div style="height:1px;background:var(--border);margin:14px 0"></div>
+          <div style="display:flex;justify-content:space-between;font-size:1.1rem;font-weight:700">
+            <span>Total</span>
+            <span id="grand-total" style="color:var(--indigo)"></span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          Confirm &amp; Pay
+        </button>
+        <p style="text-align:center;font-size:.76rem;color:var(--text-muted);margin-top:12px">Secured payment. Instant confirmation via notification.</p>
+      </form>
+    </div>`;
+
+  let discount = 0;
+  updateTotal();
+
+  function updateTotal() {
+    const sel    = document.getElementById('ticket-select');
+    const opted  = sel.options[sel.selectedIndex];
+    const price  = parseFloat(opted.dataset.price) || ev.price;
+    const qty    = parseInt(document.getElementById('qty').value) || 1;
+    const sub    = price * qty;
+    const disc   = sub * discount / 100;
+    const total  = sub - disc;
+    document.getElementById('subtotal').textContent   = fmt_currency(sub);
+    document.getElementById('grand-total').textContent = fmt_currency(total);
+    const discRow = document.getElementById('discount-row');
+    if (discount > 0) {
+      discRow.style.display = 'flex';
+      document.getElementById('discount-display').textContent = `−${fmt_currency(disc)} (${discount}% off)`;
+    } else {
+      discRow.style.display = 'none';
+    }
+  }
+
+  function applyOffer() {
+    const code     = document.getElementById('offer-code').value.trim().toUpperCase();
+    const msgEl    = document.getElementById('offer-msg');
+    const evOffers = DB.get('offers').filter(o => o.event_id == eventId);
+    const found    = evOffers.find(o => o.code.toUpperCase() === code);
+    msgEl.style.display = 'block';
+    if (found) {
+      discount = found.discount_percentage;
+      msgEl.style.color = 'var(--green)';
+      msgEl.textContent = `Offer applied — ${discount}% discount unlocked!`;
+    } else {
+      discount = 0;
+      msgEl.style.color = 'var(--red)';
+      msgEl.textContent = 'Invalid or expired offer code.';
+    }
+    updateTotal();
+  }
+
+  document.getElementById('bookingForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const sel    = document.getElementById('ticket-select');
+    const tId    = sel.value;
+    const avail  = parseInt(sel.options[sel.selectedIndex].dataset.avail) || ev.tickets_available;
+    const price  = parseFloat(sel.options[sel.selectedIndex].dataset.price) || ev.price;
+    const qty    = parseInt(document.getElementById('qty').value);
+    const method = document.getElementById('payment-method').value;
+    const errEl  = document.getElementById('qty-error');
+
+    if (qty > avail || qty < 1) { errEl.style.display = 'block'; return; }
+    errEl.style.display = 'none';
+
+    const finalAmt = price * qty * (1 - discount / 100);
+
+    // Update ticket availability if real ticket id exists
+    if (!isNaN(parseInt(tId))) {
+      const ticks = DB.get('tickets');
+      const tk = ticks.find(t => t.id == tId);
+      if (tk) { tk.available_quantity -= qty; DB.set('tickets', ticks); }
+    }
+
+    // Always update event-level availability using latest db value
+    const latestEvent = DB.findById('events', eventId);
+    const nextAvail = Math.max((latestEvent?.tickets_available ?? ev.tickets_available) - qty, 0);
+    DB.update('events', eventId, { tickets_available: nextAvail });
+
+    // Create registration
+    const reg = DB.insert('registrations', {
+      user_id: user.id,
+      event_id: eventId,
+      ticket_id: isNaN(parseInt(tId)) ? null : parseInt(tId),
+      quantity: qty,
+      registration_date: new Date().toISOString(),
+      status: 'CONFIRMED'
+    });
+
+    // Payment record
+    DB.insert('payments', {
+      registration_id: reg.id, amount: finalAmt,
+      payment_method: method, payment_status: 'SUCCESS',
+      payment_date: new Date().toISOString()
+    });
+
+    // Notification
+    DB.insert('notifications', {
+      user_id: user.id,
+      message: `Your booking for "${ev.title}" is confirmed. ${qty} ticket(s) · ₹${finalAmt.toLocaleString('en-IN')}. Ref: REG-${reg.id}`,
+      type: 'BOOKING_CONFIRMED',
+      read_status: 0,
+      created_at: new Date().toISOString()
+    });
+    if (ev.organizer?.id) {
+      DB.insert('notifications', {
+        user_id: ev.organizer.id,
+        message: `New booking received for "${ev.title}". ${qty} ticket(s) booked. Ref: REG-${reg.id}.`,
+        type: 'BOOKING_RECEIVED',
+        read_status: 0,
+        created_at: new Date().toISOString()
+      });
+    }
+
+    // Show success
+    document.getElementById('booking-content').classList.add('hidden');
+    document.getElementById('success-card').classList.remove('hidden');
+    document.getElementById('success-msg').textContent =
+      `${qty} ticket(s) for "${ev.title}" — Total paid: ${fmt_currency(finalAmt)}. Reference: REG-${reg.id}`;
+    showToast('Booking confirmed!');
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ticket Management - Organizer | SyncEvent</title>
+<link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+<div id="app-navbar"></div>
+<div class="sidebar-backdrop" id="sb-backdrop" onclick="closeSidebar()"></div>
+<div class="dash-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-user">
+      <div class="sb-avatar" style="background:linear-gradient(135deg,#f59e0b,#e11d48)" id="sb-init">O</div>
+      <div class="sb-name" id="sb-name">Organizer</div>
+      <div class="sb-role">Event Organizer</div>
+    </div>
+    <nav>
+      <div class="sb-section">
+        <div class="sb-sec-label">Manage</div>
+        <a class="sb-link" href="dashboard.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+        <a class="sb-link" href="create-event.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Create Event</a>
+        <a class="sb-link" href="my-events.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>My Events</a>
+        <a class="sb-link active" href="ticket-management.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5v2M15 11v2M15 17v2M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2z"/></svg>Ticket Management</a>
+        <a class="sb-link" href="registrations.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Registrations</a>
+        <a class="sb-link" href="payments.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Payments</a>
+        <a class="sb-link" href="offers.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/></svg>Offers</a>
+        <a class="sb-link" href="reports.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Reports</a>
+        <a class="sb-link" href="notifications.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Notifications</a>
+        <a class="sb-link" href="profile.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</a>
+      </div>
+      <div class="sb-section">
+        <a class="sb-link sb-danger" href="#" onclick="DB.logout();return false;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign Out</a>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="dash-main">
+    <button class="sb-toggle" onclick="openSidebar()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>Menu</button>
+    <div class="dash-head">
+      <h1>Ticket Management</h1>
+      <p>Manage ticket types and pricing for your events</p>
+    </div>
+
+    <!-- Event selector -->
+    <div class="filter-bar" style="margin-bottom:24px">
+      <label class="form-label" style="margin:0;white-space:nowrap;align-self:center">Select Event:</label>
+      <select class="form-control" id="event-selector" onchange="loadTickets()" style="max-width:340px">
+        <option value="">Choose an event</option>
+      </select>
+    </div>
+
+    <!-- Ticket table card -->
+    <div class="tbl-wrap" style="margin-bottom:24px">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--border)">
+        <h3 style="font-size:1rem;font-weight:700">Ticket Types</h3>
+        <button class="btn btn-primary btn-sm" id="addTicketBtn" onclick="addTicketRow()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Type
+        </button>
+      </div>
+      <div class="tbl-scroll">
+        <table class="ems-table">
+          <thead><tr><th>Ticket Name</th><th>Price (₹)</th><th>Quantity</th><th>Sold</th><th>Available</th><th>Actions</th></tr></thead>
+          <tbody id="ticketList"></tbody>
+        </table>
+      </div>
+      <div style="padding:16px 18px;border-top:1px solid var(--border)">
+        <button class="btn btn-primary" onclick="saveChanges()">Save Changes</button>
+      </div>
+    </div>
+
+    <!-- Summary stats -->
+    <div class="stats-row" id="ticket-stats"></div>
+  </main>
+</div>
+<div id="app-footer"></div>
+<script src="../../data/db.js"></script>
+<script src="../../js/components.js"></script>
+<script>
+function openSidebar() { document.getElementById('sidebar').classList.add('mobile-open'); document.getElementById('sb-backdrop').classList.add('open'); }
+function closeSidebar() { document.getElementById('sidebar').classList.remove('mobile-open'); document.getElementById('sb-backdrop').classList.remove('open'); }
+
+let pendingTickets = [];
+let originalTicketIds = [];
+let currentEvent = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  const user = DB.currentUser();
+  if (!user || user.role_id != 3) { location.href = '../auth/login.html'; return; }
+  document.getElementById('sb-name').textContent = user.full_name;
+  document.getElementById('sb-init').textContent = user.full_name.charAt(0).toUpperCase();
+
+  const myEvs = DB.getOrganizerEvents(user.id, true);
+  const sel = document.getElementById('event-selector');
+  myEvs.forEach(e => {
+    const o = document.createElement('option');
+    o.value = e.id; o.textContent = e.title;
+    sel.appendChild(o);
+  });
+  if (myEvs.length) { sel.value = myEvs[0].id; loadTickets(); }
+});
+
+function loadTickets() {
+  const eid = document.getElementById('event-selector').value;
+  currentEvent = eid ? DB.findById('events', eid) : null;
+  const tList = document.getElementById('ticketList');
+  const statsEl = document.getElementById('ticket-stats');
+
+  if (!currentEvent) { tList.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-muted)">Select an event</td></tr>'; statsEl.innerHTML = ''; return; }
+
+  const tickets = DB.get('tickets').filter(t => t.event_id == currentEvent.id);
+  const regs = DB.get('registrations').filter(r => r.event_id == currentEvent.id);
+  const soldByTicketId = {};
+  regs.forEach((r) => {
+    soldByTicketId[r.ticket_id] = (soldByTicketId[r.ticket_id] || 0) + Number(r.quantity || 1);
+  });
+  const totalSold = regs.reduce((s,r) => s + Number(r.quantity||1), 0);
+  const totalCapacity = currentEvent.capacity || 0;
+  const potRev = tickets.reduce((s,t) => s + Number(t.price||0)*Number(t.total_quantity||0), 0);
+
+  pendingTickets = tickets.map(t => ({
+    id: t.id,
+    ticket_type: t.ticket_type || '',
+    price: Number(t.price || 0),
+    total_quantity: Number(t.total_quantity || 0),
+    sold: Number(soldByTicketId[t.id] || (Number(t.total_quantity || 0) - Number(t.available_quantity || 0)))
+  }));
+  originalTicketIds = pendingTickets.map(t => t.id);
+
+  tList.innerHTML = pendingTickets.map((t, i) => `
+    <tr id="ticket-row-${i}">
+      <td>
+        <select class="form-control" style="min-width:140px" onchange="pendingTickets[${i}].ticket_type=this.value">
+          <option value="General" ${t.ticket_type === 'General' ? 'selected' : ''}>General</option>
+          <option value="VIP" ${t.ticket_type === 'VIP' ? 'selected' : ''}>VIP</option>
+          <option value="Delegate" ${t.ticket_type === 'Delegate' ? 'selected' : ''}>Delegate</option>
+        </select>
+      </td>
+      <td><input class="form-control" type="number" min="0" step="0.01" style="min-width:90px" value="${t.price||0}" oninput="pendingTickets[${i}].price=+this.value"></td>
+      <td><input class="form-control" type="number" min="0" style="min-width:90px" value="${t.total_quantity||0}" oninput="pendingTickets[${i}].total_quantity=+this.value"></td>
+      <td style="font-weight:600">${t.sold||0}</td>
+      <td style="font-weight:600">${Math.max((t.total_quantity||0)-(t.sold||0), 0)}</td>
+      <td>
+        <button class="btn btn-soft-danger btn-sm" onclick="removeTicket(${i})">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+        </button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-muted)">No ticket types. Add one above.</td></tr>';
+
+  statsEl.innerHTML = `
+    <div class="stat-card"><div class="stat-icon" style="background:var(--indigo-tint)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--indigo)" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/></svg></div><div class="stat-value">${totalCapacity}</div><div class="stat-label">Total Capacity</div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:var(--green-tint)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div><div class="stat-value">${totalSold}</div><div class="stat-label">Tickets Sold</div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:var(--amber-tint)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/></svg></div><div class="stat-value">${fmt_currency(potRev)}</div><div class="stat-label">Potential Revenue</div></div>`;
+}
+
+function addTicketRow() {
+  if (!currentEvent) { showToast('Please select an event first.', 'warning'); return; }
+  pendingTickets.push({ ticket_type:'General', price:0, total_quantity:0, sold:0 });
+  const tickets = pendingTickets;
+  const i = tickets.length - 1;
+  const tr = document.createElement('tr');
+  tr.id = `ticket-row-${i}`;
+  tr.innerHTML = `
+    <td>
+      <select class="form-control" style="min-width:140px" onchange="pendingTickets[${i}].ticket_type=this.value">
+        <option value="General" selected>General</option>
+        <option value="VIP">VIP</option>
+        <option value="Delegate">Delegate</option>
+      </select>
+    </td>
+    <td><input class="form-control" type="number" min="0" step="0.01" style="min-width:90px" value="0" oninput="pendingTickets[${i}].price=+this.value"></td>
+    <td><input class="form-control" type="number" min="0" style="min-width:90px" value="0" oninput="pendingTickets[${i}].total_quantity=+this.value"></td>
+    <td>0</td><td>0</td>
+    <td><button class="btn btn-soft-danger btn-sm" onclick="removeTicket(${i})"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button></td>`;
+  const tbody = document.getElementById('ticketList');
+  if (tbody.querySelector('td[colspan]')) tbody.innerHTML = '';
+  tbody.appendChild(tr);
+}
+
+function removeTicket(i) {
+  pendingTickets.splice(i, 1);
+  loadTickets();
+}
+
+function saveChanges() {
+  if (!currentEvent) return;
+  const validTickets = pendingTickets
+    .map(t => ({
+      id: t.id,
+      ticket_type: String(t.ticket_type || '').trim(),
+      price: Number(t.price || 0),
+      total_quantity: Number(t.total_quantity || 0),
+      sold: Number(t.sold || 0)
+    }))
+    .filter(t => t.ticket_type);
+
+  const updatedIds = [];
+  validTickets.forEach((t) => {
+    const payload = {
+      event_id: currentEvent.id,
+      ticket_type: t.ticket_type,
+      price: t.price,
+      total_quantity: t.total_quantity,
+      available_quantity: Math.max(t.total_quantity - t.sold, 0)
+    };
+    if (t.id) {
+      DB.update('tickets', t.id, payload);
+      updatedIds.push(t.id);
+    } else {
+      const created = DB.insert('tickets', payload);
+      updatedIds.push(created.id);
+    }
+  });
+  originalTicketIds
+    .filter(id => !updatedIds.includes(id))
+    .forEach(id => DB.delete('tickets', id));
+
+  showToast('Ticket types saved!', 'success');
+  loadTickets();
+}
+</script>
+</body>
+</html>

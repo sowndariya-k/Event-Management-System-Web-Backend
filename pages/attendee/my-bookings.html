@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Bookings - SyncEvent</title>
+<link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+<div id="app-navbar"></div>
+<div class="dash-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-user">
+      <div class="sb-avatar" id="sb-init">U</div>
+      <div class="sb-name"  id="sb-name">Loading...</div>
+      <div class="sb-role">Attendee</div>
+    </div>
+    <nav>
+      <div class="sb-section">
+        <div class="sb-sec-label">Overview</div>
+        <a class="sb-link" href="dashboard.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </a>
+        <a class="sb-link active" href="my-bookings.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5v2M15 11v2M15 17v2M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2z"/></svg>
+          My Bookings
+        </a>
+        <a class="sb-link" href="notifications.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Notifications
+        </a>
+      </div>
+      <div class="sb-section">
+        <div class="sb-sec-label">Discover</div>
+        <a class="sb-link" href="../events/index.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Browse Events
+        </a>
+      </div>
+      <div class="sb-section">
+        <a class="sb-link sb-danger" href="#" onclick="DB.logout();return false;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Sign Out
+        </a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="dash-main">
+    <div class="dash-head">
+      <h1>My Bookings</h1>
+      <p>All your event registrations in one place</p>
+    </div>
+
+    <!-- Feedback Modal -->
+    <div class="modal-overlay" id="feedback-modal">
+      <div class="modal-box">
+        <div class="modal-head">
+          <h3>Leave a Review</h3>
+          <button class="modal-close" onclick="closeFeedback()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <form id="feedback-form">
+          <input type="hidden" id="fb-event-id">
+          <div class="form-group">
+            <label class="form-label">Rating</label>
+            <select id="fb-rating" class="form-control">
+              <option value="5">5 Stars - Excellent</option>
+              <option value="4">4 Stars - Good</option>
+              <option value="3">3 Stars - Average</option>
+              <option value="2">2 Stars - Poor</option>
+              <option value="1">1 Star - Terrible</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Your Experience</label>
+            <textarea id="fb-comments" class="form-control" rows="4" placeholder="Share your experience with others..."></textarea>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn btn-outline" onclick="closeFeedback()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Submit Review</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="bookings-list"></div>
+  </main>
+</div>
+
+<div id="app-footer"></div>
+<script src="../../data/db.js"></script>
+<script src="../../js/components.js"></script>
+<script>
+let bookingsPage = 1;
+const bookingsPageSize = 4;
+
+document.addEventListener('DOMContentLoaded', () => {
+  const user = DB.currentUser();
+  if (!user || user.role_id != 2) { location.href = '../auth/login.html'; return; }
+  document.getElementById('sb-init').textContent = user.full_name.charAt(0).toUpperCase();
+  document.getElementById('sb-name').textContent  = user.full_name;
+  renderBookings();
+});
+
+function renderBookings() {
+  const user   = DB.currentUser();
+  const regs   = DB.get('registrations').filter(r => r.user_id == user.id).reverse();
+  const pays   = DB.get('payments');
+  const fbArr  = DB.get('feedback');
+  const el     = document.getElementById('bookings-list');
+
+  if (!regs.length) {
+    el.innerHTML = `<div class="empty" style="text-align:center;padding:72px 0">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" style="margin:0 auto 20px;opacity:.2"><path d="M15 5v2M15 11v2M15 17v2M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2z"/></svg>
+      <h3 style="margin-bottom:8px">No bookings yet</h3>
+      <p><a href="../events/index.html" style="color:var(--indigo);font-weight:600">Browse events and book your first ticket -></a></p>
+    </div>`;
+    return;
+  }
+
+  const totalPages = Math.max(1, Math.ceil(regs.length / bookingsPageSize));
+  bookingsPage = Math.min(bookingsPage, totalPages);
+  const visibleRegs = regs.slice((bookingsPage - 1) * bookingsPageSize, bookingsPage * bookingsPageSize);
+
+  const cardsHtml = visibleRegs.map(r => {
+    const ev    = DB.findById('events', r.event_id);
+    const venue = ev ? DB.findById('venues', ev.venue_id) : null;
+    const imgSrc = ev ? String(ev.image || '') : '';
+    const resolvedImg = imgSrc.startsWith('assets/') ? `../../${imgSrc}` : imgSrc;
+    const pm    = pays.find(p => p.registration_id == r.id);
+    const hasFb = fbArr.some(f => f.event_id == r.event_id && f.user_id == r.user_id);
+    const st    = r.status.toLowerCase();
+
+    return `
+    <div class="card" style="padding:24px;margin-bottom:14px;display:flex;gap:18px;align-items:flex-start">
+      <img src="${resolvedImg}"
+           style="width:90px;height:72px;object-fit:cover;border-radius:var(--r-md);flex-shrink:0;background:var(--gray-100)"
+           onerror="this.style.display='none'" alt="">
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+          <h4 style="font-size:1rem;margin:0">${ev ? ev.title : 'Unknown Event'}</h4>
+          <span class="badge s-${st}">${r.status}</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--text-sec);margin-bottom:12px">
+          ${ev ? `<span style="display:flex;align-items:center;gap:4px">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            ${fmt_date(ev.start_datetime)}
+          </span>` : ''}
+          ${venue ? `<span style="display:flex;align-items:center;gap:4px">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            ${venue.name}, ${venue.city}
+          </span>` : ''}
+          <span>${r.quantity} ticket(s)</span>
+          <span style="color:var(--text-muted);font-size:.75rem">Ref: REG-${r.id}</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <span style="font-weight:700;color:var(--indigo)">${pm ? fmt_currency(pm.amount) : '-'}</span>
+          <a href="../events/details.html?id=${r.event_id}" class="btn btn-ghost btn-sm">View Event</a>
+          ${r.status === 'CONFIRMED' ? `<button class="btn btn-soft-danger btn-sm" onclick="cancelBooking(${r.id})">Cancel</button>` : ''}
+          ${!hasFb && r.status === 'CONFIRMED'
+            ? `<button class="btn btn-outline btn-sm" onclick="openFeedback(${r.event_id})">Write Review</button>`
+            : hasFb ? `<span class="badge badge-green">Reviewed</span>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const pagerHtml = totalPages > 1 ? `
+    <div class="table-pager" style="margin-top:10px;border:1px solid var(--border);border-radius:12px">
+      <div class="table-pager-info">Page ${bookingsPage} of ${totalPages}</div>
+      <div class="table-pager-actions">
+        <button class="btn btn-soft btn-sm" ${bookingsPage === 1 ? 'disabled' : ''} onclick="changeBookingsPage(-1)">Previous</button>
+        <button class="btn btn-soft btn-sm" ${bookingsPage === totalPages ? 'disabled' : ''} onclick="changeBookingsPage(1)">Next</button>
+      </div>
+    </div>` : '';
+
+  el.innerHTML = cardsHtml + pagerHtml;
+}
+
+function changeBookingsPage(step) {
+  bookingsPage += step;
+  renderBookings();
+}
+
+function cancelBooking(regId) {
+  if (!confirm('Cancel this booking? This cannot be undone.')) return;
+  DB.update('registrations', regId, { status: 'CANCELLED' });
+  showToast('Booking cancelled.', 'info');
+  renderBookings();
+}
+
+function openFeedback(evId) {
+  document.getElementById('fb-event-id').value = evId;
+  document.getElementById('feedback-modal').classList.add('open');
+}
+function closeFeedback() {
+  document.getElementById('feedback-modal').classList.remove('open');
+}
+
+document.getElementById('feedback-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const user = DB.currentUser();
+  DB.insert('feedback', {
+    event_id: parseInt(document.getElementById('fb-event-id').value),
+    user_id: user.id,
+    rating: parseInt(document.getElementById('fb-rating').value),
+    comments: document.getElementById('fb-comments').value,
+    submitted_at: new Date().toISOString()
+  });
+  closeFeedback();
+  showToast('Review submitted - thank you!');
+  renderBookings();
+});
+</script>
+</body>
+</html>
+
+
+

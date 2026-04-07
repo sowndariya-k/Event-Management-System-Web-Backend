@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verify OTP - SyncEvent</title>
+<link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+<div class="auth-split">
+  <div class="auth-right">
+    <img src="../../assets/images/hero-event-stage.jpg" alt="Event lights">
+    <div class="auth-right-content">
+      <h2>OTP verification</h2>
+      <p>Enter OTP and set your new password securely.</p>
+    </div>
+  </div>
+
+  <div class="auth-left">
+    <div class="auth-form-wrap">
+      <a href="../../index.html" class="auth-logo-link">
+        <div class="brand-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </div>
+        SyncEvent
+      </a>
+
+      <div style="margin-bottom:28px">
+        <h2 style="margin-bottom:6px">Verify OTP</h2>
+        <p style="font-size:.9rem">Use the 6-digit OTP generated for your email</p>
+      </div>
+
+      <form id="otpForm">
+        <div class="form-group">
+          <label class="form-label" for="otp">One-Time Password</label>
+          <input type="text" id="otp" class="form-control" maxlength="6" placeholder="Enter 6-digit OTP" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="newPassword">New password</label>
+          <input type="password" id="newPassword" class="form-control" placeholder="Create new password" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="confirmPassword">Confirm password</label>
+          <input type="password" id="confirmPassword" class="form-control" placeholder="Confirm new password" required>
+          <div class="form-error" id="otp-error">Invalid OTP or password mismatch.</div>
+        </div>
+        <button class="btn btn-primary btn-lg btn-w mt-4" type="submit">Reset Password</button>
+      </form>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+        <button class="btn btn-outline btn-sm" onclick="resendOtp()">Regenerate OTP</button>
+        <a href="login.html" class="btn btn-ghost btn-sm">Back to Sign In</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../../data/db.js"></script>
+<script>
+function getResetUser() {
+  const userId = Number(sessionStorage.getItem('ems_reset_user_id') || 0);
+  return userId ? DB.findById('users', userId) : null;
+}
+
+function isOtpExpired() {
+  const created = sessionStorage.getItem('ems_reset_otp_created');
+  if (!created) return true;
+  const ageMs = Date.now() - new Date(created).getTime();
+  return ageMs > 10 * 60 * 1000;
+}
+
+function resendOtp() {
+  const user = getResetUser();
+  if (!user) {
+    location.href = 'forgot-password.html';
+    return;
+  }
+  const otp = String(Math.floor(100000 + Math.random() * 900000));
+  sessionStorage.setItem('ems_reset_otp', otp);
+  sessionStorage.setItem('ems_reset_otp_created', new Date().toISOString());
+  document.getElementById('otp-error').style.display = 'none';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (!getResetUser()) location.href = 'forgot-password.html';
+});
+
+document.getElementById('otpForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const user = getResetUser();
+  const otpInput = document.getElementById('otp').value.trim();
+  const savedOtp = sessionStorage.getItem('ems_reset_otp') || '';
+  const newPassword = document.getElementById('newPassword').value;
+  const confirmPassword = document.getElementById('confirmPassword').value;
+
+  if (!user || isOtpExpired() || otpInput !== savedOtp || !newPassword || newPassword !== confirmPassword) {
+    document.getElementById('otp-error').style.display = 'block';
+    return;
+  }
+
+  DB.update('users', user.id, { password: newPassword });
+  sessionStorage.removeItem('ems_reset_user_id');
+  sessionStorage.removeItem('ems_reset_otp');
+  sessionStorage.removeItem('ems_reset_otp_created');
+  location.href = 'login.html';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SyncEvent - Event Management System</title>
+<meta name="description" content="An event management platform to discover, create, and manage events at NMAM Institute.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app-navbar"></div>
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-layout">
+      <div class="hero-inner">
+        <div class="hero-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          Tamil Nadu's Largest Event Platform
+        </div>
+        <h1>The easiest way to<br><span>discover &amp; attend</span><br>great events</h1>
+        <p>Discover events, book tickets instantly, and stay updated with what’s happening around you.</p>
+        <div class="hero-btns">
+          <a href="pages/events/index.html" class="btn btn-gradient-primary btn-lg">Browse Events</a>
+          <a href="pages/auth/register.html" class="btn btn-gradient-primary btn-lg">Create Account</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><h3>10+</h3><p>Active Events</p></div>
+          <div class="hero-stat"><h3>5K+</h3><p>Tickets Available</p></div>
+          <div class="hero-stat"><h3>8</h3><p>Cities in TN</p></div>
+        </div>
+      </div>
+      <div class="hero-media hero-media-single">
+        <img src="assets/images/hero-event-main.jpg" alt="Live event crowd with vibrant stage lights">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:#fff">
+  <div class="container">
+    <div class="sec-head sec-inline">
+      <div><h2>Featured Events</h2><p style="margin-top:6px">Handpicked events happening near you</p></div>
+      <a href="pages/events/index.html" style="font-size:.875rem;font-weight:600;color:var(--indigo)">View all events -&gt;</a>
+    </div>
+    <div id="featured-grid" class="ev-grid"></div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--gray-50)">
+  <div class="container">
+    <div class="sec-head text-center" style="text-align:center;max-width:520px;margin:0 auto 48px">
+      <h2>Plan your event journey in three steps</h2>
+      <p>Booking an event has never been simpler</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-icon" style="background:var(--indigo-tint)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--indigo)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <h4>Discover</h4>
+        <p>Explore curated events by category, city, and date to find exactly the right vibe.</p>
+      </div>
+      <div class="step-card step-highlight">
+        <div class="step-icon" style="background:rgba(79,70,229,.12)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--indigo)" stroke-width="2"><path d="M15 5v2M15 11v2M15 17v2M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2z"/></svg>
+        </div>
+        <h4>Book</h4>
+        <p>Secure your seats instantly with simple checkout, verified tickets, and quick confirmations.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-icon" style="background:#ecfdf5">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h4>Experience</h4>
+        <p>Attend confidently, enjoy the show, and manage all bookings from your personal dashboard.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--gray-900);padding:72px 0">
+  <div class="container" style="display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center;flex-wrap:wrap">
+    <div>
+      <h2 style="color:#fff;margin-bottom:12px">Ready to host your event?</h2>
+      <p style="color:rgba(255,255,255,.55);max-width:480px">Join as an Organizer and reach thousands of attendees across Tamil Nadu. Full management tools, analytics, and payment tracking included.</p>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <a href="pages/auth/register.html" class="btn btn-gradient-primary btn-lg">Start as Organizer</a>
+      <a href="pages/events/index.html" class="btn btn-gradient-primary btn-lg">Browse Events</a>
+    </div>
+  </div>
+</section>
+
+<div id="app-footer"></div>
+<script src="data/db.js"></script>
+<script src="js/components.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const events = DB.get('events').filter(e => e.status === 'PUBLISHED' || e.status === 'APPROVED').slice(0, 6);
+  document.getElementById('featured-grid').innerHTML = events.map(e => renderEventCard(e)).join('');
+});
+</script>
+</body>
+</html>

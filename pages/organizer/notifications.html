@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notifications - Organizer | SyncEvent</title>
+<link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+<div id="app-navbar"></div>
+<div class="sidebar-backdrop" id="sb-backdrop" onclick="closeSidebar()"></div>
+<div class="dash-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-user">
+      <div class="sb-avatar" style="background:linear-gradient(135deg,#f59e0b,#e11d48)" id="sb-init">O</div>
+      <div class="sb-name" id="sb-name">Organizer</div>
+      <div class="sb-role">Event Organizer</div>
+    </div>
+    <nav>
+      <div class="sb-section">
+        <div class="sb-sec-label">Manage</div>
+        <a class="sb-link" href="dashboard.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+        <a class="sb-link" href="create-event.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Create Event</a>
+        <a class="sb-link" href="my-events.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>My Events</a>
+        <a class="sb-link" href="ticket-management.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5v2M15 11v2M15 17v2M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2z"/></svg>Ticket Management</a>
+        <a class="sb-link" href="registrations.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Registrations</a>
+        <a class="sb-link" href="payments.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Payments</a>
+        <a class="sb-link" href="offers.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/></svg>Offers</a>
+        <a class="sb-link" href="reports.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Reports</a>
+        <a class="sb-link active" href="notifications.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Notifications</a>
+        <a class="sb-link" href="profile.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</a>
+      </div>
+      <div class="sb-section">
+        <a class="sb-link sb-danger" href="#" onclick="DB.logout();return false;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign Out</a>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="dash-main">
+    <button class="sb-toggle" onclick="openSidebar()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>Menu</button>
+    <div class="dash-head" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px">
+      <div><h1>Notifications</h1><p>Send updates and monitor communication with attendees</p></div>
+      <button class="btn btn-primary" onclick="openSendModal()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        Send Update
+      </button>
+    </div>
+
+    <div class="tbl-wrap" style="margin-bottom:24px">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--border)">
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-sm btn-primary" id="tab-all" onclick="filterTab('all')">All</button>
+          <button class="btn btn-sm btn-ghost" id="tab-unread" onclick="filterTab('unread')">Unread</button>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="markAllRead()">Mark all as read</button>
+      </div>
+      <div id="notif-list" style="padding:0"></div>
+    </div>
+  </main>
+</div>
+
+<div id="send-modal" class="modal-overlay">
+  <div class="modal-box" style="width:min(520px,96vw)">
+    <div class="modal-head">
+      <h3 style="font-size:1.1rem">Send Update</h3>
+      <button class="modal-close" onclick="closeSendModal()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div><label class="form-label">Update Type</label><select class="form-control" id="modal-type"><option value="EVENT_UPDATE">Event update</option><option value="SCHEDULE_CHANGE">Schedule change</option></select></div>
+      <div><label class="form-label">Select Event</label><select class="form-control" id="modal-event"><option value="">Select Event</option></select></div>
+      <div><label class="form-label">Subject</label><input type="text" class="form-control" id="modal-subject" placeholder="Update subject"></div>
+      <div><label class="form-label">Message</label><textarea class="form-control" id="modal-msg" rows="4" style="resize:none" placeholder="Type your message..."></textarea></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+        <button class="btn btn-ghost" onclick="closeSendModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="sendUpdate()">Send Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="app-footer"></div>
+<script src="../../data/db.js"></script>
+<script src="../../js/components.js"></script>
+<script>
+function openSidebar() { document.getElementById('sidebar').classList.add('mobile-open'); document.getElementById('sb-backdrop').classList.add('open'); }
+function closeSidebar() { document.getElementById('sidebar').classList.remove('mobile-open'); document.getElementById('sb-backdrop').classList.remove('open'); }
+
+let currentFilter = 'all';
+let organizerEvents = [];
+
+function openSendModal(type = 'EVENT_UPDATE') {
+  document.getElementById('modal-type').value = type;
+  document.getElementById('send-modal').classList.add('open');
+}
+function closeSendModal() {
+  document.getElementById('send-modal').classList.remove('open');
+}
+
+document.getElementById('send-modal').addEventListener('click', (e) => {
+  if (e.target.id === 'send-modal') closeSendModal();
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  const user = DB.currentUser();
+  if (!user || user.role_id != 3) { location.href = '../auth/login.html'; return; }
+  document.getElementById('sb-name').textContent = user.full_name;
+  document.getElementById('sb-init').textContent = user.full_name.charAt(0).toUpperCase();
+
+  organizerEvents = DB.getOrganizerEvents(user.id, true);
+  const sel = document.getElementById('modal-event');
+  organizerEvents.forEach((e) => {
+    const o = document.createElement('option');
+    o.value = e.id;
+    o.textContent = e.title;
+    sel.appendChild(o);
+  });
+
+  renderNotifs();
+});
+
+function getNotifs() {
+  const user = DB.currentUser();
+  return (DB.get('notifications') || []).filter(n => n.user_id == user.id);
+}
+
+function renderNotifs() {
+  const notifs = getNotifs();
+  const show = currentFilter === 'unread'
+    ? notifs.filter(n => !(n.is_read === true || n.read_status === 1))
+    : notifs;
+
+  document.getElementById('tab-all').className = 'btn btn-sm ' + (currentFilter === 'all' ? 'btn-primary' : 'btn-ghost');
+  document.getElementById('tab-unread').className = 'btn btn-sm ' + (currentFilter === 'unread' ? 'btn-primary' : 'btn-ghost');
+
+  if (!show.length) {
+    document.getElementById('notif-list').innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-muted)">No notifications found</div>';
+    return;
+  }
+
+  document.getElementById('notif-list').innerHTML = [...show].reverse().map(n => {
+    const isRead = n.is_read === true || n.read_status === 1;
+    const unreadStyle = isRead ? '' : 'background:var(--indigo-tint)';
+    const dot = isRead ? '' : '<span style="width:8px;height:8px;border-radius:50%;background:var(--indigo);display:block;flex-shrink:0;margin-top:4px"></span>';
+    const relTime = (() => {
+      const diff = Date.now() - new Date(n.created_at || Date.now()).getTime();
+      const m = Math.floor(diff / 60000);
+      if (m < 1) return 'Just now';
+      if (m < 60) return m + 'm ago';
+      const h = Math.floor(m / 60);
+      if (h < 24) return h + 'h ago';
+      return Math.floor(h / 24) + 'd ago';
+    })();
+
+    return `<div style="display:flex;gap:14px;padding:16px 18px;border-bottom:1px solid var(--border);${unreadStyle};cursor:pointer;transition:background .15s" onclick="markRead(${n.id})">
+      <div style="width:38px;height:38px;border-radius:50%;background:var(--indigo-tint);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--indigo)" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+          <div style="font-weight:${isRead ? 600 : 700};font-size:.9rem;color:var(--text)">${n.title || 'Notification'}</div>
+          <span style="font-size:.73rem;color:var(--text-muted);white-space:nowrap">${relTime}</span>
+        </div>
+        <div style="font-size:.82rem;color:var(--text-sec);margin-top:2px">${n.message || ''}</div>
+      </div>
+      ${dot}
+    </div>`;
+  }).join('');
+}
+
+function markRead(id) {
+  DB.update('notifications', id, { is_read: true, read_status: 1 });
+  renderNotifs();
+}
+
+function markAllRead() {
+  getNotifs().forEach(n => DB.update('notifications', n.id, { is_read: true, read_status: 1 }));
+  showToast('All notifications marked as read.', 'success');
+  renderNotifs();
+}
+
+function filterTab(tab) {
+  currentFilter = tab;
+  renderNotifs();
+}
+
+function sendUpdate() {
+  const user = DB.currentUser();
+  const eventId = Number(document.getElementById('modal-event').value || 0);
+  const type = document.getElementById('modal-type').value;
+  const subject = document.getElementById('modal-subject').value.trim();
+  const message = document.getElementById('modal-msg').value.trim();
+
+  if (!eventId) { showToast('Please select an event.', 'warning'); return; }
+  if (!subject || !message) { showToast('Please fill subject and message.', 'warning'); return; }
+
+  const regs = DB.get('registrations').filter(r => r.event_id == eventId);
+  const recipientIds = [...new Set(regs.map(r => r.user_id))];
+  const event = DB.findById('events', eventId);
+
+  recipientIds.forEach((uid) => {
+    DB.insert('notifications', {
+      user_id: uid,
+      title: subject,
+      message,
+      type,
+      event_id: eventId,
+      read_status: 0,
+      is_read: false,
+      created_at: new Date().toISOString()
+    });
+  });
+
+  DB.insert('notifications', {
+    user_id: user.id,
+    title: 'Update sent',
+    message: `"${subject}" sent to ${recipientIds.length} attendee(s) for ${event ? event.title : 'selected event'}.`,
+    type: 'system',
+    read_status: 0,
+    is_read: false,
+    created_at: new Date().toISOString()
+  });
+
+  showToast('Update sent successfully.', 'success');
+  document.getElementById('modal-subject').value = '';
+  document.getElementById('modal-msg').value = '';
+  document.getElementById('modal-event').value = '';
+  document.getElementById('modal-type').value = 'EVENT_UPDATE';
+  closeSendModal();
+  renderNotifs();
+}
+</script>
+</body>
+</html>

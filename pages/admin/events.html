@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Event Management – Admin | SyncEvent</title>
+<link rel="stylesheet" href="../../css/style.css">
+<style>
+.event-title-cell {
+  max-width: 240px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.event-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 106px;
+}
+.event-actions .btn {
+  justify-content: center;
+  padding: 7px 12px;
+  border-radius: 10px;
+}
+.detail-popup-grid {
+  display:grid;
+  grid-template-columns:360px 1fr;
+  gap:18px;
+}
+@media(max-width:900px) {
+  .event-actions {
+    min-width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .detail-popup-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+<div id="app-navbar"></div>
+<div class="dash-layout">
+  <aside class="sidebar">
+    <div class="sb-user">
+      <div class="sb-avatar" style="background:linear-gradient(135deg,#4f46e5,#7c3aed)" id="sb-init">A</div>
+      <div class="sb-name" id="sb-name">Admin</div>
+      <div class="sb-role">Administrator</div>
+    </div>
+    <nav>
+      <div class="sb-section">
+        <div class="sb-sec-label">Overview</div>
+        <a class="sb-link" href="dashboard.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </a>
+      </div>
+      <div class="sb-section">
+        <div class="sb-sec-label">Management</div>
+        <a class="sb-link" href="user-management.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          User Management
+        </a>
+        <a class="sb-link" href="organizer-approval.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
+          Organizer Approvals
+        </a>
+        <a class="sb-link active" href="events.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Event Management
+        </a>
+        <a class="sb-link" href="event-approvals.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          Event Approvals
+        </a>
+        <a class="sb-link" href="tickets-registrations.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5v2M15 11v2M15 17v2M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2z"/></svg>
+          Tickets &amp; Registrations
+        </a>
+        <a class="sb-link" href="payments-revenue.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          Payments &amp; Revenue
+        </a>
+      </div>
+      <div class="sb-section">
+        <div class="sb-sec-label">Configuration</div>
+        <a class="sb-link" href="categories.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          Categories
+        </a>
+        <a class="sb-link" href="venues.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Venues
+        </a>
+        <a class="sb-link" href="offers.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><path d="M12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+          Offers
+        </a>
+      </div>
+      <div class="sb-section">
+        <div class="sb-sec-label">Analytics</div>
+        <a class="sb-link" href="reports.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Reports &amp; Analytics
+        </a>
+        <a class="sb-link" href="feedback-moderation.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Feedback
+        </a>
+        <a class="sb-link" href="notifications.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Notifications
+        </a>
+      </div>
+      <div class="sb-section">
+        <a class="sb-link" href="profile.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Profile
+        </a>
+        <a class="sb-link sb-danger" href="#" onclick="DB.logout();return false;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Sign Out
+        </a>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="dash-main">
+    <div class="dash-head">
+      <h1>Event Management</h1>
+      <p>View all events, approve submissions, and cancel events across the platform</p>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-row" id="event-stats"></div>
+
+    <!-- Filter + Table -->
+    <div class="filter-bar">
+      <select id="filter-status" onchange="renderTable()">
+        <option value="">All Statuses</option>
+        <option>DRAFT</option><option>PUBLISHED</option><option>APPROVED</option><option>CANCELLED</option>
+      </select>
+      <input type="text" id="filter-q" placeholder="Search events by title…" oninput="renderTable()">
+    </div>
+    <div class="tbl-wrap tbl-scroll">
+      <table class="ems-table">
+        <thead><tr><th>ID</th><th>Title</th><th>Organizer</th><th>Category</th><th>Venue</th><th>Date</th><th>Price</th><th>Status</th><th style="width:130px">Actions</th></tr></thead>
+        <tbody id="events-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- Event Detail Modal -->
+    <div class="modal-overlay" id="detail-modal">
+      <div class="modal-box" style="max-width:920px;width:96vw">
+        <div class="modal-head">
+          <h3>Event Details</h3>
+          <button class="modal-close" onclick="closeModal()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div id="detail-content" style="display:flex;flex-direction:column;gap:16px;max-height:70vh;overflow-y:auto;padding-right:4px"></div>
+        <div class="modal-foot" id="detail-actions"></div>
+      </div>
+    </div>
+  </main>
+</div>
+<div id="app-footer"></div>
+<script src="../../data/db.js"></script>
+<script src="../../js/components.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const user = DB.currentUser();
+  if (!user || user.role_id != 1) { location.href = '../auth/login.html'; return; }
+  document.getElementById('sb-name').textContent = user.full_name;
+  document.getElementById('sb-init').textContent = user.full_name.charAt(0).toUpperCase();
+
+  renderStats();
+  renderTable();
+});
+
+function renderStats() {
+  const events = DB.get('events');
+  const draft = events.filter(e => e.status === 'DRAFT').length;
+  const published = events.filter(e => e.status === 'PUBLISHED').length;
+  const approved = events.filter(e => e.status === 'APPROVED').length;
+  const cancelled = events.filter(e => e.status === 'CANCELLED').length;
+  document.getElementById('event-stats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-icon" style="background:var(--indigo-tint)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--indigo)" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+      <div class="stat-value">${events.length}</div><div class="stat-label">Total Events</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:var(--amber-tint)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+      <div class="stat-value">${draft + published}</div><div class="stat-label">Pending Review</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:var(--green-tint)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <div class="stat-value">${approved}</div><div class="stat-label">Approved</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:var(--red-tint)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
+      <div class="stat-value">${cancelled}</div><div class="stat-label">Cancelled</div>
+    </div>`;
+}
+
+function renderTable() {
+  const q  = document.getElementById('filter-q').value.toLowerCase();
+  const st = document.getElementById('filter-status').value;
+  let evs  = DB.get('events');
+  if (q)  evs = evs.filter(e => e.title.toLowerCase().includes(q));
+  if (st) evs = evs.filter(e => e.status === st);
+  document.getElementById('events-tbody').innerHTML = evs.map(e => {
+    const cat   = DB.findById('categories', e.category_id);
+    const venue = DB.findById('venues', e.venue_id);
+    const org   = DB.findById('users', e.organizer_id);
+    return `<tr>
+      <td><span style="font-size:.75rem;color:var(--text-muted)">#${e.id}</span></td>
+      <td class="event-title-cell" style="font-weight:600">${e.title}</td>
+      <td style="font-size:.82rem;color:var(--text-sec)">${org ? org.full_name : '—'}</td>
+      <td>${cat ? cat.name : '—'}</td>
+      <td>${venue ? venue.city : '—'}</td>
+      <td style="font-size:.82rem;color:var(--text-sec)">${fmt_date_only(e.start_datetime)}</td>
+      <td>${fmt_currency(e.price)}</td>
+      <td><span class="badge s-${e.status.toLowerCase()}">${e.status}</span></td>
+      <td>
+        <div class="event-actions">
+          <button class="btn btn-sm btn-soft" onclick="viewDetails(${e.id})">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> View
+          </button>
+          ${(e.status === 'DRAFT' || e.status === 'PUBLISHED')
+            ? `<button class="btn btn-sm btn-soft-success" onclick="approveEvent(${e.id})">Approve</button>`
+            : ''}
+          ${e.status !== 'CANCELLED'
+            ? `<button class="btn btn-sm btn-soft-danger" onclick="cancelEvent(${e.id})">Cancel</button>`
+            : ''}
+        </div>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text-muted)">No events found</td></tr>';
+}
+
+function viewDetails(id) {
+  const e     = DB.findById('events', id);
+  const cat   = DB.findById('categories', e.category_id);
+  const venue = DB.findById('venues', e.venue_id);
+  const org   = DB.findById('users', e.organizer_id);
+  const img = String(e.image || '');
+  const imgSrc = img.startsWith('assets/') ? `../../${img}` : (img || '../../assets/images/hero-event-main.jpg');
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-popup-grid">
+      <img src="${imgSrc}" alt="${e.title}" style="width:100%;height:300px;object-fit:contain;object-position:center;border-radius:var(--r-lg);background:var(--gray-100)" onerror="this.src='../../assets/images/hero-event-main.jpg'">
+      <div>
+        <span class="badge s-${e.status.toLowerCase()}" style="margin-bottom:8px">${e.status}</span>
+        <h2 style="font-size:1.4rem;margin:8px 0 8px">${e.title}</h2>
+        <p style="font-size:.95rem;line-height:1.6">${e.description}</p>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      ${[
+        ['Organizer', org ? org.full_name : '—'],
+        ['Category', cat ? cat.name : '—'],
+        ['Venue', venue ? venue.name + ', ' + venue.city : '—'],
+        ['Ticket Price', fmt_currency(e.price)],
+        ['Start Date', fmt_date(e.start_datetime)],
+        ['Capacity', e.capacity.toLocaleString() + ' seats (' + e.tickets_available + ' left)'],
+      ].map(([label, value]) => `
+        <div style="background:var(--gray-50);border-radius:var(--r-md);padding:12px">
+          <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:3px">${label}</div>
+          <div style="font-weight:600;font-size:.875rem;color:var(--text)">${value}</div>
+        </div>`).join('')}
+    </div>`;
+  document.getElementById('detail-actions').innerHTML = `
+    <button class="btn btn-ghost" onclick="closeModal()">Close</button>
+    ${(e.status === 'DRAFT' || e.status === 'PUBLISHED')
+      ? `<button class="btn btn-soft-success" onclick="approveEvent(${e.id});closeModal()">
+          Approve Event
+        </button>` : ''}
+    ${e.status !== 'CANCELLED'
+      ? `<button class="btn btn-soft-danger" onclick="cancelEvent(${e.id});closeModal()">
+          Cancel Event
+        </button>` : ''}`;
+  document.getElementById('detail-modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('detail-modal').classList.remove('open');
+}
+
+function approveEvent(id) {
+  DB.update('events', id, { status: 'APPROVED' });
+  showToast('Event approved successfully!', 'success');
+  renderStats();
+  renderTable();
+}
+
+function cancelEvent(id) {
+  if (!confirm('Cancel this event? Registered attendees will be notified.')) return;
+  DB.update('events', id, { status: 'CANCELLED' });
+  const regs = DB.get('registrations').filter(r => r.event_id == id && r.status === 'CONFIRMED');
+  regs.forEach(r => {
+    DB.insert('notifications', {
+      user_id: r.user_id,
+      message: `An event you booked has been cancelled. Booking Ref: REG-${r.id}.`,
+      type: 'EVENT_CANCELLED',
+      read_status: 0,
+      created_at: new Date().toISOString()
+    });
+  });
+  showToast('Event has been cancelled.', 'warning');
+  renderStats();
+  renderTable();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About | SyncEvent</title>
+<meta name="description" content="Learn more about SyncEvent and how we help attendees and organizers across Tamil Nadu.">
+<link rel="stylesheet" href="../../css/style.css">
+<style>
+.about-hero {
+  background: var(--gray-950);
+  color: #fff;
+  padding: 84px 0 72px;
+  position: relative;
+  overflow: hidden;
+}
+.about-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 70% at 80% 20%, rgba(79, 70, 229, 0.26), transparent 72%),
+    radial-gradient(ellipse 35% 45% at 18% 85%, rgba(225, 29, 72, 0.2), transparent 72%);
+  pointer-events: none;
+}
+.about-hero-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+}
+.about-hero h1,
+.about-hero h2,
+.about-hero p {
+  color: #fff;
+}
+.about-hero p {
+  color: rgba(255, 255, 255, 0.72);
+}
+.about-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 22px;
+}
+.about-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+.about-accent-band {
+  background:
+    radial-gradient(circle at top left, rgba(99,102,241,.16), transparent 40%),
+    linear-gradient(135deg, #eef2ff 0%, #fdf2f8 100%);
+}
+.value-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+}
+.value-item {
+  background: rgba(255,255,255,.86);
+  border: 1px solid rgba(99,102,241,.12);
+  border-radius: var(--r-lg);
+  padding: 20px;
+}
+@media(max-width:620px) {
+  .about-hero { padding: 64px 0 52px; }
+}
+</style>
+</head>
+<body>
+<div id="app-navbar"></div>
+
+<section class="about-hero">
+  <div class="container">
+    <div class="about-hero-inner">
+      <span class="badge badge-indigo" style="background:rgba(255,255,255,.12);color:#c7d2fe;border:1px solid rgba(255,255,255,.18)">About SyncEvent</span>
+      <h1 style="margin-top:14px">Built to make every event easier to discover, manage, and enjoy</h1>
+      <p style="margin-top:14px">SyncEvent helps attendees find great events quickly and gives organizers reliable tools to publish, manage, and track bookings without extra complexity.</p>
+    </div>
+  </div>
+</section>
+
+<section style="background:#fff;padding:18px 0 0">
+  <div class="container">
+    <div class="page-breadcrumb" style="margin-bottom:0">
+      <a href="../../index.html">Home</a>
+      <span class="crumb-sep">›</span>
+      <span>About</span>
+    </div>
+  </div>
+</section>
+
+<section class="section about-accent-band">
+  <div class="container">
+    <div class="sec-head">
+      <h2>Our mission</h2>
+      <p>One platform for smoother experiences from first click to event day.</p>
+    </div>
+    <div class="about-grid">
+      <article class="about-card">
+        <h3>For attendees</h3>
+        <p style="margin-top:8px">Discover events by interest, location, and date. Book in minutes and keep all your event details in one place.</p>
+      </article>
+      <article class="about-card">
+        <h3>For organizers</h3>
+        <p style="margin-top:8px">Create events, monitor ticket performance, and manage publishing with a clean dashboard built for speed.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:#fff">
+  <div class="container">
+    <div class="sec-head">
+      <h2>What drives us</h2>
+      <p>Design principles we apply across the entire product.</p>
+    </div>
+    <div class="value-grid">
+      <article class="value-item">
+        <h4>Clarity first</h4>
+        <p style="margin-top:8px">Simple flows and readable interfaces that reduce friction for everyone.</p>
+      </article>
+      <article class="value-item">
+        <h4>Speed and reliability</h4>
+        <p style="margin-top:8px">Fast interactions and dependable behavior when timing matters most.</p>
+      </article>
+      <article class="value-item">
+        <h4>Real outcomes</h4>
+        <p style="margin-top:8px">Features focused on event success, not unnecessary complexity.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--gray-900)">
+  <div class="container" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+    <div>
+      <h2 style="color:#fff">Want to get in touch?</h2>
+      <p style="color:rgba(255,255,255,.58);margin-top:6px">Questions, feedback, or partnership ideas. We are happy to help.</p>
+    </div>
+    <a href="contact.html" class="btn btn-primary btn-lg">Contact Us</a>
+  </div>
+</section>
+
+<div id="app-footer"></div>
+<script src="../../data/db.js"></script>
+<script src="../../js/components.js"></script>
+</body>
+</html>

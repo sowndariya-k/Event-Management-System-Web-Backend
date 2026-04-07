@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Organizer Dashboard – SyncEvent</title>
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+  <div id="app-navbar"></div>
+  <div class="sidebar-backdrop" id="sb-backdrop" onclick="closeSidebar()"></div>
+  <div class="dash-layout">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-user">
+        <div class="sb-avatar" style="background:linear-gradient(135deg,#f59e0b,#e11d48)" id="sb-init">O</div>
+        <div class="sb-name" id="sb-name">Organizer</div>
+        <div class="sb-role">Event Organizer</div>
+      </div>
+      <nav>
+        <div class="sb-section">
+          <div class="sb-sec-label">Manage</div>
+          <a class="sb-link active" href="dashboard.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+          <a class="sb-link" href="create-event.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Create Event</a>
+          <a class="sb-link" href="my-events.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>My Events</a>
+          <a class="sb-link" href="ticket-management.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5v2M15 11v2M15 17v2M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2z"/></svg>Ticket Management</a>
+          <a class="sb-link" href="registrations.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>Registrations</a>
+          <a class="sb-link" href="payments.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Payments</a>
+          <a class="sb-link" href="offers.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/></svg>Offers</a>
+          <a class="sb-link" href="reports.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Reports</a>
+          <a class="sb-link" href="notifications.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Notifications</a>
+          <a class="sb-link" href="profile.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</a>
+        </div>
+        <div class="sb-section">
+          <a class="sb-link sb-danger" href="#" onclick="DB.logout();return false;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign Out</a>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="dash-main">
+      <button class="sb-toggle" onclick="openSidebar()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        Menu
+      </button>
+      <div class="dash-head"
+        style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px">
+        <div>
+          <h1 id="greet">Dashboard</h1>
+          <p>Overview of your events and performance</p>
+        </div>
+      </div>
+
+      <div class="stats-row" id="stat-cards"></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <h3>My Events</h3>
+        <a href="my-events.html" style="font-size:.8rem;font-weight:600;color:var(--indigo)">View all →</a>
+      </div>
+      <div id="org-events-grid" class="ev-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))"></div>
+    </main>
+  </div>
+
+  <div id="app-footer"></div>
+  <script src="../../data/db.js"></script>
+  <script src="../../js/components.js"></script>
+  <script>
+    function openSidebar() { document.getElementById('sidebar').classList.add('mobile-open'); document.getElementById('sb-backdrop').classList.add('open'); }
+    function closeSidebar() { document.getElementById('sidebar').classList.remove('mobile-open'); document.getElementById('sb-backdrop').classList.remove('open'); }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const user = DB.currentUser();
+      if (!user || user.role_id != 3) { location.href = '../auth/login.html'; return; }
+
+      document.getElementById('sb-name').textContent = user.full_name;
+      document.getElementById('sb-init').textContent = user.full_name.charAt(0).toUpperCase();
+      document.getElementById('greet').textContent = `Welcome, ${user.full_name.split(' ')[0]}`;
+
+      const myEvents = DB.getOrganizerEvents(user.id, true);
+      const allRegs = DB.get('registrations');
+      const allPays = DB.get('payments');
+      const myRegs = allRegs.filter(r => myEvents.some(e => e.id == r.event_id));
+      const myRev = allPays
+        .filter(p => myRegs.some(r => r.id == p.registration_id) && p.payment_status === 'SUCCESS')
+        .reduce((s, p) => s + p.amount, 0);
+      const pubCount = myEvents.filter(e => e.status === 'PUBLISHED').length;
+
+      document.getElementById('stat-cards').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-icon" style="background:var(--indigo-tint)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--indigo)" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </div>
+      <div class="stat-value">${myEvents.length}</div><div class="stat-label">Total Events</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:var(--green-tint)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="stat-value">${pubCount}</div><div class="stat-label">Published</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#fee2e2">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2"><path d="M15 5v2M15 11v2M15 17v2M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2z"/></svg>
+      </div>
+      <div class="stat-value">${myRegs.length}</div><div class="stat-label">Registrations</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:var(--amber-tint)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <div class="stat-value">${fmt_currency(myRev)}</div><div class="stat-label">Revenue</div>
+    </div>`;
+
+      const grid = document.getElementById('org-events-grid');
+      if (!myEvents.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--text-muted)">
+      No events yet. <a href="create-event.html" style="color:var(--indigo);font-weight:600">Create your first event →</a>
+    </div>`;
+      } else {
+        grid.innerHTML = myEvents.slice(-4).reverse().map(e => {
+          const imgSrc = String(e.image || '');
+          const resolvedImg = imgSrc.startsWith('assets/') ? `../../${imgSrc}` : imgSrc;
+          const cat = DB.findById('categories', e.category_id);
+          const venue = DB.findById('venues', e.venue_id);
+          const sold = e.capacity - (e.tickets_available || 0);
+          const pct = e.capacity ? Math.round((sold / e.capacity) * 100) : 0;
+          return `<div class="ev-card" onclick="location.href='../events/details.html?id=${e.id}'">
+        <img class="ev-card-img" src="${resolvedImg}" alt="${e.title}" loading="lazy"
+             onerror="this.src='https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&auto=format&fit=crop'">
+        <div class="ev-card-body">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">
+            <span class="badge badge-indigo">${cat ? cat.name : 'Event'}</span>
+            <span class="badge s-${e.status.toLowerCase()}">${e.status}</span>
+          </div>
+          <div class="ev-card-title">${e.title}</div>
+          <div class="ev-meta">
+            <div class="ev-meta-row">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              ${fmt_date(e.start_datetime)}
+            </div>
+            <div class="ev-meta-row">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              ${venue ? venue.city : 'TBA'}
+            </div>
+          </div>
+          <div class="prog-track mt-2"><div class="prog-fill" style="width:${pct}%"></div></div>
+          <small style="color:var(--text-muted);font-size:.75rem">${sold} / ${e.capacity} sold</small>
+        </div>
+        <div class="ev-card-foot">
+          <span class="ev-price">${fmt_currency(e.price)}</span>
+          <a href="create-event.html?edit=${e.id}" class="btn btn-ghost btn-sm" onclick="event.stopPropagation()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Edit
+          </a>
+        </div>
+      </div>`;
+        }).join('');
+      }
+    });
+  </script>
+</body>
+
+</html>

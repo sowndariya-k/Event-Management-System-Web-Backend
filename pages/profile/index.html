@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendee Profile | SyncEvent</title>
+<link rel="stylesheet" href="../../css/style.css">
+<style>
+.profile-shell {
+  padding: 30px 0 70px;
+}
+.profile-hero {
+  background:
+    radial-gradient(circle at top right, rgba(99,102,241,.16), transparent 32%),
+    linear-gradient(135deg, #ffffff 0%, #f8faff 45%, #eef2ff 100%);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  box-shadow: var(--shadow-sm);
+  padding: 28px;
+  display: grid;
+  grid-template-columns: 1.2fr .9fr;
+  gap: 22px;
+}
+.profile-badge {
+  width: 88px;
+  height: 88px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  box-shadow: 0 18px 36px rgba(99,102,241,.22);
+  overflow: hidden;
+}
+.profile-badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.profile-badge-wrap {
+  position: relative;
+}
+.profile-edit-btn {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  min-width: 0;
+  padding: 9px 10px;
+  border-radius: 999px;
+}
+.profile-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+.profile-meta-card,
+.profile-panel {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-xs);
+}
+.profile-meta-card {
+  padding: 16px;
+}
+.profile-meta-card span {
+  display: block;
+  font-size: .75rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--text-muted);
+}
+.profile-meta-card strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 1rem;
+  color: var(--text);
+}
+.profile-highlight {
+  padding: 22px;
+  display: grid;
+  gap: 18px;
+}
+.profile-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.tab-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 24px 0 18px;
+}
+.tab-btn {
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text-sec);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: .85rem;
+  transition: var(--transition);
+}
+.tab-btn.active,
+.tab-btn:hover {
+  background: var(--indigo-tint);
+  border-color: rgba(99,102,241,.26);
+  color: var(--indigo);
+}
+.profile-grid {
+  display: grid;
+  grid-template-columns: 1.2fr .8fr;
+  gap: 18px;
+}
+.profile-panel {
+  padding: 22px;
+}
+.profile-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.stack-list {
+  display: grid;
+  gap: 14px;
+}
+.stack-item {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 16px;
+  background: linear-gradient(180deg, rgba(255,255,255,1) 0%, rgba(249,250,251,.88) 100%);
+}
+.stack-item-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+.stack-item h4 {
+  margin-bottom: 4px;
+}
+.stack-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: .8rem;
+  color: var(--text-muted);
+}
+.mini-note {
+  font-size: .78rem;
+  color: var(--text-muted);
+}
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.summary-list {
+  display: grid;
+  gap: 12px;
+}
+.summary-hero {
+  padding: 18px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at top right, rgba(99,102,241,.18), transparent 34%),
+    linear-gradient(135deg, #111827 0%, #312e81 54%, #1f2937 100%);
+  color: #fff;
+  box-shadow: 0 18px 40px rgba(49,46,129,.18);
+}
+.summary-hero .mini-note {
+  color: rgba(255,255,255,.72);
+}
+.summary-hero-value {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 2.6rem);
+  line-height: 1;
+  font-weight: 800;
+}
+.summary-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.summary-metric {
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, #ffffff 0%, #f8faff 100%);
+}
+.summary-metric span {
+  display: block;
+  font-size: .74rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--text-muted);
+}
+.summary-metric strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 1.15rem;
+  color: var(--text);
+}
+.profile-panel-soft {
+  background: linear-gradient(180deg,#ffffff 0%,#eef2ff 100%);
+}
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: .9rem;
+}
+.feedback-card {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 16px;
+  background: #fff;
+}
+.attendee-summary-list {
+  display: grid;
+  gap: 12px;
+}
+.attendee-summary-card {
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: #fff;
+}
+.attendee-summary-card span {
+  display: block;
+  font-size: .75rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.attendee-summary-card strong {
+  display: block;
+  font-size: 1rem;
+  color: var(--text);
+}
+.feedback-stars {
+  color: #f59e0b;
+  letter-spacing: .1em;
+  font-size: .9rem;
+}
+.field-error {
+  font-size: .75rem;
+  color: var(--red);
+  margin-top: 6px;
+  display: none;
+}
+.field-error.show {
+  display: block;
+}
+[data-live-text] {
+  transition: color .2s ease, opacity .2s ease, transform .2s ease;
+}
+[data-profile-panel] {
+  display: none;
+}
+[data-profile-panel].active {
+  display: block;
+}
+@media(max-width:980px) {
+  .profile-hero,
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media(max-width:640px) {
+  .profile-shell {
+    padding: 20px 0 56px;
+  }
+  .profile-meta-grid,
+  .profile-quick-grid,
+  .summary-metrics,
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+<body>
+<div id="app-navbar"></div>
+<div class="sidebar-backdrop" id="sb-backdrop" onclick="closeSidebar()"></div>
+<div class="dash-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-user">
+      <div class="sb-avatar" id="sb-init">U</div>
+      <div class="sb-name" id="sb-name">Loading...</div>
+      <div class="sb-role">Attendee</div>
+    </div>
+    <nav>
+      <div class="sb-section">
+        <div class="sb-sec-label">Overview</div>
+        <a class="sb-link active" href="index.html#overview" data-side-tab="overview" onclick="return activateTabLink(event,'overview')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Overview
+        </a>
+        <a class="sb-link" href="index.html#profile" data-side-tab="profile" onclick="return activateTabLink(event,'profile')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Profile
+        </a>
+        <a class="sb-link" href="index.html#bookings" data-side-tab="bookings" onclick="return activateTabLink(event,'bookings')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5v2M15 11v2M15 17v2M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2z"/></svg>
+          Bookings
+        </a>
+      </div>
+      <div class="sb-section">
+        <div class="sb-sec-label">Activity</div>
+        <a class="sb-link" href="index.html#past-events" data-side-tab="past-events" onclick="return activateTabLink(event,'past-events')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+          Past Events
+        </a>
+        <a class="sb-link" href="index.html#payments" data-side-tab="payments" onclick="return activateTabLink(event,'payments')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          Payments
+        </a>
+        <a class="sb-link" href="index.html#feedback" data-side-tab="feedback" onclick="return activateTabLink(event,'feedback')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Feedback
+        </a>
+      </div>
+      <div class="sb-section">
+        <div class="sb-sec-label">Discover</div>
+        <a class="sb-link" href="../attendee/notifications.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Notifications
+        </a>
+        <a class="sb-link" href="../events/index.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Browse Events
+        </a>
+      </div>
+      <div class="sb-section">
+        <div class="sb-sec-label">Account</div>
+        <a class="sb-link sb-danger" href="#" onclick="DB.logout();return false;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Sign Out
+        </a>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="dash-main profile-shell">
+    <button class="sb-toggle" onclick="openSidebar()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      Menu
+    </button>
+    <div class="container" style="max-width:none;padding:0">
+    <div data-breadcrumb-slot style="margin-bottom:18px"></div>
+
+    <section class="profile-hero">
+      <div>
+        <div class="d-flex ai-c gap-4 flex-wrap">
+          <div class="profile-badge-wrap">
+            <div class="profile-badge" id="profile-badge">U</div>
+            <button type="button" class="btn btn-gradient-primary btn-sm profile-edit-btn" onclick="document.getElementById('attendee-avatar-input').click()" aria-label="Choose profile image">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+            </button>
+            <input type="file" id="attendee-avatar-input" accept="image/*" class="hidden">
+          </div>
+          <div>
+            <span class="badge badge-indigo">Attendee Workspace</span>
+            <h1 style="margin-top:12px" id="hero-name" data-live-text>Loading profile</h1>
+            <p style="margin-top:8px;max-width:560px">Track bookings, update your account details, and keep everything for your upcoming events in one cleaner dashboard.</p>
+          </div>
+        </div>
+        <div class="profile-meta-grid">
+          <div class="profile-meta-card">
+            <span>Email</span>
+            <strong id="meta-email">-</strong>
+          </div>
+          <div class="profile-meta-card">
+            <span>Phone</span>
+            <strong id="meta-phone" data-live-text>-</strong>
+          </div>
+          <div class="profile-meta-card">
+            <span>Upcoming Bookings</span>
+            <strong id="meta-upcoming">0</strong>
+          </div>
+          <div class="profile-meta-card">
+            <span>Total Spent</span>
+            <strong id="meta-total-spent">₹0</strong>
+          </div>
+        </div>
+      </div>
+
+      <aside class="profile-highlight">
+        <div>
+          <h3>Account snapshot</h3>
+          <p style="margin-top:6px">A quick look at recent activity, preferences, and event engagement.</p>
+        </div>
+        <div class="profile-quick-grid">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--indigo-tint)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--indigo)" stroke-width="2"><path d="M15 5v2M15 11v2M15 17v2M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2z"/></svg>
+            </div>
+            <div class="stat-value" id="stat-registrations">0</div>
+            <div class="stat-label">Bookings</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--green-tint)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            </div>
+            <div class="stat-value" id="stat-payments">0</div>
+            <div class="stat-label">Payments</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#fff7ed">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <div class="stat-value" id="stat-feedback">0</div>
+            <div class="stat-label">Feedback Shared</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#fee2e2">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+            <div class="stat-value" id="stat-notifications">0</div>
+            <div class="stat-label">Unread Alerts</div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <div class="tab-strip">
+      <button class="tab-btn active" type="button" data-tab-target="overview">Overview</button>
+      <button class="tab-btn" type="button" data-tab-target="profile">Profile</button>
+      <button class="tab-btn" type="button" data-tab-target="bookings">Bookings</button>
+      <button class="tab-btn" type="button" data-tab-target="past-events">Past Events</button>
+      <button class="tab-btn" type="button" data-tab-target="payments">Payments</button>
+      <button class="tab-btn" type="button" data-tab-target="feedback">Feedback</button>
+    </div>
+
+    <section data-profile-panel="overview" class="active">
+      <div class="profile-grid">
+        <div class="profile-panel">
+          <div class="profile-panel-head">
+            <div>
+              <h3>Upcoming events</h3>
+              <p class="mini-note">Events you are registered for and should keep an eye on.</p>
+            </div>
+            <a href="../attendee/my-bookings.html" class="btn btn-outline btn-sm">View all bookings</a>
+          </div>
+          <div id="upcoming-list" class="stack-list"></div>
+        </div>
+        <div class="profile-panel">
+          <div class="profile-panel-head">
+            <div>
+              <h3>Spending summary</h3>
+              <p class="mini-note">Recent payment and registration highlights.</p>
+            </div>
+          </div>
+          <div class="summary-list" id="summary-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section data-profile-panel="profile">
+      <div class="profile-grid">
+        <div class="profile-panel">
+          <div class="profile-panel-head">
+            <div>
+              <h3>Profile details</h3>
+              <p class="mini-note">Update the information used across your attendee experience.</p>
+            </div>
+          </div>
+          <form id="profile-form">
+            <div class="info-grid">
+              <div class="form-group">
+                <label class="form-label" for="full-name">Full name</label>
+                <input class="form-control" id="full-name" type="text" required>
+                <div class="field-error" id="full-name-error">Full name is required.</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="email">Email</label>
+                <input class="form-control" id="email" type="email" readonly>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="phone">Phone</label>
+                <input class="form-control" id="phone" type="tel">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="gender">Gender</label>
+                <select class="form-control" id="gender">
+                  <option value="">Select gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="d-flex gap-3 mt-6 flex-wrap">
+              <button class="btn btn-primary" type="submit">Save Changes</button>
+              <a href="../attendee/dashboard.html" class="btn btn-outline">Go to Dashboard</a>
+            </div>
+          </form>
+        </div>
+        <div class="profile-panel profile-panel-soft">
+          <div class="profile-panel-head">
+            <div>
+              <h3>Attendee Summary</h3>
+              <p class="mini-note">A cleaner live snapshot of your attendee account details.</p>
+            </div>
+          </div>
+          <div class="attendee-summary-list">
+            <div class="attendee-summary-card"><span>Name</span><strong id="summary-name">-</strong></div>
+            <div class="attendee-summary-card"><span>Email</span><strong id="summary-email">-</strong></div>
+            <div class="attendee-summary-card"><span>Phone</span><strong id="summary-phone">Not added yet</strong></div>
+            <div class="attendee-summary-card"><span>Gender</span><strong id="summary-gender">Not added yet</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section data-profile-panel="bookings">
+      <div class="profile-panel">
+        <div class="profile-panel-head">
+          <div>
+            <h3>Booking history</h3>
+            <p class="mini-note">Upcoming, pending, and completed registrations in one list.</p>
+          </div>
+        </div>
+        <div id="booking-history" class="stack-list"></div>
+      </div>
+    </section>
+
+    <section data-profile-panel="past-events">
+      <div class="profile-panel">
+        <div class="profile-panel-head">
+          <div>
+            <h3>Past events</h3>
+            <p class="mini-note">Review the events you have already attended.</p>
+          </div>
+        </div>
+        <div id="past-events-history" class="stack-list"></div>
+      </div>
+    </section>
+
+    <section data-profile-panel="payments">
+      <div class="profile-panel">
+        <div class="profile-panel-head">
+          <div>
+            <h3>Payment history</h3>
+            <p class="mini-note">Transaction details linked to your event registrations.</p>
+          </div>
+        </div>
+        <div id="payment-history" class="stack-list"></div>
+      </div>
+    </section>
+
+    <section data-profile-panel="feedback">
+      <div class="profile-panel">
+        <div class="profile-panel-head">
+          <div>
+            <h3>Feedback shared</h3>
+            <p class="mini-note">Your comments and ratings for past event experiences.</p>
+          </div>
+        </div>
+        <div id="feedback-history" class="stack-list"></div>
+      </div>
+    </section>
+    </div>
+  </main>
+</div>
+
+<div id="app-footer"></div>
+<script src="../../data/db.js"></script>
+<script src="../../js/components.js"></script>
+<script>
+function openSidebar() { document.getElementById('sidebar').classList.add('mobile-open'); document.getElementById('sb-backdrop').classList.add('open'); }
+function closeSidebar() { document.getElementById('sidebar').classList.remove('mobile-open'); document.getElementById('sb-backdrop').classList.remove('open'); }
+function activateTabLink(event, tabName) {
+  event.preventDefault();
+  const url = new URL(window.location.href);
+  url.hash = tabName;
+  history.replaceState(null, '', url.toString());
+  const targetButton = document.querySelector(`[data-tab-target="${tabName}"]`);
+  if (targetButton) targetButton.click();
+  closeSidebar();
+  return false;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  let user = DB.currentUser();
+  if (!user || user.role_id != 2) {
+    location.href = '../auth/login.html';
+    return;
+  }
+
+  document.getElementById('sb-init').textContent = user.full_name.charAt(0).toUpperCase();
+  document.getElementById('sb-name').textContent = user.full_name;
+
+  const registrations = DB.get('registrations').filter((item) => item.user_id == user.id);
+  const payments = DB.get('payments');
+  const feedback = DB.get('feedback').filter((item) => item.user_id == user.id);
+  const notifications = DB.get('notifications').filter((item) => item.user_id == user.id);
+  const now = new Date();
+
+  const eventDetails = registrations.map((registration) => {
+    const event = DB.findById('events', registration.event_id);
+    const venue = event ? DB.findById('venues', event.venue_id) : null;
+    const ticket = DB.findById('tickets', registration.ticket_id);
+    const payment = payments.find((item) => item.registration_id == registration.id);
+    return { registration, event, venue, ticket, payment };
+  });
+
+  const upcoming = eventDetails
+    .filter((item) => item.event && new Date(item.event.start_datetime) >= now)
+    .sort((a, b) => new Date(a.event.start_datetime) - new Date(b.event.start_datetime));
+  const past = eventDetails
+    .filter((item) => item.event && new Date(item.event.start_datetime) < now)
+    .sort((a, b) => new Date(b.event.start_datetime) - new Date(a.event.start_datetime));
+  const totalSpent = eventDetails.reduce((sum, item) => sum + Number(item.payment?.amount || 0), 0);
+  const unreadNotifications = notifications.filter((item) => !(item.read_status || item.read || item.is_read)).length;
+  const categoryCount = {};
+  registrations.forEach((item) => {
+    const event = DB.findById('events', item.event_id);
+    const category = event ? DB.findById('categories', event.category_id) : null;
+    if (category) categoryCount[category.name] = (categoryCount[category.name] || 0) + 1;
+  });
+  const topCategory = Object.entries(categoryCount).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Technology';
+
+  const setAvatar = (nextUser) => {
+    const badge = document.getElementById('profile-badge');
+    const avatar = nextUser.avatar || nextUser.profile_image || '';
+    if (avatar) {
+      badge.innerHTML = `<img src="${avatar}" alt="${nextUser.full_name}">`;
+    } else {
+      badge.textContent = nextUser.full_name.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase();
+    }
+  };
+
+  setAvatar(user);
+  const syncProfileHeader = (nextUser) => {
+    document.getElementById('hero-name').textContent = nextUser.full_name || 'Attendee';
+    document.getElementById('meta-email').textContent = nextUser.email || '-';
+    document.getElementById('meta-phone').textContent = nextUser.phone || 'Add your phone number';
+    document.getElementById('summary-name').textContent = nextUser.full_name || '-';
+    document.getElementById('summary-email').textContent = nextUser.email || '-';
+    document.getElementById('summary-phone').textContent = nextUser.phone || 'Not added yet';
+    document.getElementById('summary-gender').textContent = nextUser.gender || 'Not added yet';
+  };
+  syncProfileHeader(user);
+  document.getElementById('meta-upcoming').textContent = upcoming.length;
+  document.getElementById('meta-total-spent').textContent = fmt_currency(totalSpent);
+  document.getElementById('stat-registrations').textContent = registrations.length;
+  document.getElementById('stat-payments').textContent = payments.filter((item) => registrations.some((reg) => reg.id == item.registration_id)).length;
+  document.getElementById('stat-feedback').textContent = feedback.length;
+  document.getElementById('stat-notifications').textContent = unreadNotifications;
+  document.getElementById('full-name').value = user.full_name || '';
+  document.getElementById('email').value = user.email || '';
+  document.getElementById('phone').value = user.phone || '';
+  document.getElementById('gender').value = user.gender || '';
+
+  document.getElementById('attendee-avatar-input').addEventListener('change', (event) => {
+    const [file] = event.target.files || [];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      user = { ...user, avatar: String(reader.result || '') };
+      setAvatar(user);
+      syncProfileHeader(user);
+    };
+    reader.readAsDataURL(file);
+  });
+
+  const renderStatus = (status) => `<span class="badge s-${String(status || '').toLowerCase()}">${status}</span>`;
+
+  const upcomingMarkup = upcoming.length ? upcoming.map((item) => `
+    <article class="stack-item">
+      <div class="stack-item-top">
+        <div>
+          <h4>${item.event.title}</h4>
+          <p>${item.venue ? `${item.venue.name}, ${item.venue.city}` : 'Venue to be announced'}</p>
+        </div>
+        ${renderStatus(item.registration.status)}
+      </div>
+      <div class="stack-meta">
+        <span>${fmt_date(item.event.start_datetime)}</span>
+        <span>${item.ticket ? `${item.ticket.type} ticket` : 'Ticket assigned'}</span>
+        <span>${item.registration.quantity} seat(s)</span>
+      </div>
+    </article>`).join('') : `<div class="empty" style="padding:36px 12px"><h3>No upcoming events</h3><p>Book a new event to see it here.</p></div>`;
+  document.getElementById('upcoming-list').innerHTML = upcomingMarkup;
+
+  const confirmedCount = registrations.filter((item) => item.status === 'CONFIRMED').length;
+  const pendingPayments = payments.filter((item) => registrations.some((reg) => reg.id == item.registration_id) && item.payment_status === 'PENDING').length;
+  document.getElementById('summary-list').innerHTML = `
+    <article class="summary-hero">
+      <span class="badge badge-indigo" style="background:rgba(255,255,255,.14);color:#fff">Overview spending</span>
+      <div class="summary-hero-value">${fmt_currency(totalSpent)}</div>
+      <p class="mini-note" style="margin-top:10px">Total paid across your current and past event registrations.</p>
+    </article>
+    <div class="summary-metrics">
+      <article class="summary-metric">
+        <span>Confirmed bookings</span>
+        <strong>${confirmedCount}</strong>
+      </article>
+      <article class="summary-metric">
+        <span>Pending payments</span>
+        <strong>${pendingPayments}</strong>
+      </article>
+      <article class="summary-metric">
+        <span>Favorite category</span>
+        <strong>${topCategory}</strong>
+      </article>
+      <article class="summary-metric">
+        <span>Upcoming events</span>
+        <strong>${upcoming.length}</strong>
+      </article>
+    </div>
+  `;
+
+  const bookingMarkup = eventDetails.length ? eventDetails.map((item) => `
+    <article class="stack-item">
+      <div class="stack-item-top">
+        <div>
+          <h4>${item.event ? item.event.title : `Event #${item.registration.event_id}`}</h4>
+          <p>${item.venue ? `${item.venue.name}, ${item.venue.city}` : 'Venue details unavailable'}</p>
+        </div>
+        ${renderStatus(item.registration.status)}
+      </div>
+      <div class="stack-meta">
+        <span>Booked on ${fmt_date_only(item.registration.registration_date)}</span>
+        <span>${item.ticket ? item.ticket.type : 'Standard'} ticket</span>
+        <span>${item.registration.quantity} attendee(s)</span>
+        <span>${fmt_currency(item.payment?.amount || 0)}</span>
+      </div>
+    </article>`).join('') : `<div class="empty" style="padding:36px 12px"><h3>No registrations found</h3><p>Your bookings will appear here.</p></div>`;
+  document.getElementById('booking-history').innerHTML = bookingMarkup;
+
+  document.getElementById('past-events-history').innerHTML = past.length ? past.map((item) => `
+    <article class="stack-item">
+      <div class="stack-item-top">
+        <div>
+          <h4>${item.event ? item.event.title : `Event #${item.registration.event_id}`}</h4>
+          <p>${item.venue ? `${item.venue.name}, ${item.venue.city}` : 'Venue details unavailable'}</p>
+        </div>
+        <span class="badge badge-gray">Completed</span>
+      </div>
+      <div class="stack-meta">
+        <span>${fmt_date(item.event.start_datetime)}</span>
+        <span>${item.ticket ? item.ticket.type : 'Standard'} ticket</span>
+        <span>${item.registration.quantity} attendee(s)</span>
+      </div>
+    </article>`).join('') : `<div class="empty" style="padding:36px 12px"><h3>No past events yet</h3><p>Your completed events will appear here after attendance.</p></div>`;
+
+  const attendeePayments = payments.filter((item) => registrations.some((reg) => reg.id == item.registration_id));
+  document.getElementById('payment-history').innerHTML = attendeePayments.length ? attendeePayments.map((payment) => {
+    const registration = registrations.find((item) => item.id == payment.registration_id);
+    const event = registration ? DB.findById('events', registration.event_id) : null;
+    return `<article class="stack-item">
+      <div class="stack-item-top">
+        <div>
+          <h4>${event ? event.title : 'Event payment'}</h4>
+          <p>${payment.payment_method} • ${fmt_date(payment.payment_date)}</p>
+        </div>
+        <span class="badge s-${payment.payment_status.toLowerCase()}">${payment.payment_status}</span>
+      </div>
+      <div class="stack-meta">
+        <span>Amount ${fmt_currency(payment.amount)}</span>
+        <span>Registration #${payment.registration_id}</span>
+      </div>
+    </article>`;
+  }).join('') : `<div class="empty" style="padding:36px 12px"><h3>No payments yet</h3><p>Payment activity will show up here after your bookings.</p></div>`;
+
+  document.getElementById('feedback-history').innerHTML = feedback.length ? feedback.map((item) => {
+    const event = DB.findById('events', item.event_id);
+    return `<article class="feedback-card">
+      <div class="stack-item-top">
+        <div>
+          <h4>${event ? event.title : `Event #${item.event_id}`}</h4>
+          <p>${fmt_date_only(item.submitted_at)}</p>
+        </div>
+        <div class="feedback-stars">${'★'.repeat(item.rating)}${'☆'.repeat(5 - item.rating)}</div>
+      </div>
+      <p style="margin-top:10px">${item.comments || 'No written comment added.'}</p>
+    </article>`;
+  }).join('') : `<div class="empty" style="padding:36px 12px"><h3>No feedback shared yet</h3><p>Past event feedback will appear here once submitted.</p></div>`;
+
+  document.querySelectorAll('[data-tab-target]').forEach((button) => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('[data-tab-target]').forEach((item) => item.classList.remove('active'));
+      document.querySelectorAll('[data-profile-panel]').forEach((panel) => panel.classList.remove('active'));
+      document.querySelectorAll('[data-side-tab]').forEach((item) => item.classList.remove('active'));
+      button.classList.add('active');
+      document.querySelector(`[data-profile-panel="${button.dataset.tabTarget}"]`)?.classList.add('active');
+      document.querySelector(`[data-side-tab="${button.dataset.tabTarget}"]`)?.classList.add('active');
+      const url = new URL(window.location.href);
+      url.hash = button.dataset.tabTarget;
+      history.replaceState(null, '', url.toString());
+    });
+  });
+
+  if (window.location.hash) {
+    const target = window.location.hash.replace('#', '');
+    const targetButton = document.querySelector(`[data-tab-target="${target}"]`);
+    if (targetButton) targetButton.click();
+  }
+
+  document.getElementById('profile-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const users = DB.get('users');
+    const index = users.findIndex((item) => item.id == user.id);
+    if (index < 0) return;
+    const nextUser = {
+      ...users[index],
+      full_name: document.getElementById('full-name').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      gender: document.getElementById('gender').value,
+      avatar: user.avatar || users[index].avatar || ''
+    };
+    users[index] = nextUser;
+    DB.set('users', users);
+    DB.setCurrentUser(nextUser);
+    showToast('Profile updated successfully.', 'success');
+    setTimeout(() => location.reload(), 500);
+  });
+});
+</script>
+</body>
+</html>
